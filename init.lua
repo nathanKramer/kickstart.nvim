@@ -412,6 +412,7 @@ do
     spec = {
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
+      { '<leader>m', group = '[M]inimap' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
@@ -489,6 +490,38 @@ do
   -- cursor location to LINE:COLUMN
   ---@diagnostic disable-next-line: duplicate-set-field
   statusline.section_location = function() return '%2l:%-2v' end
+
+  -- Minimap of the current buffer, with search/diagnostic/git hunk highlights.
+  local map = require 'mini.map'
+  map.setup {
+    integrations = {
+      map.gen_integration.builtin_search(),
+      map.gen_integration.diagnostic(),
+      map.gen_integration.gitsigns(),
+    },
+    symbols = {
+      encode = map.gen_encode_symbols.dot '4x2',
+    },
+    window = {
+      side = 'right',
+      width = 12,
+      winblend = 25,
+      show_integration_count = false,
+    },
+  }
+
+  vim.keymap.set('n', '<leader>mm', map.toggle, { desc = '[M]inimap [M]toggle' })
+  vim.keymap.set('n', '<leader>mf', map.toggle_focus, { desc = '[M]inimap [F]ocus' })
+  vim.keymap.set('n', '<leader>ms', map.toggle_side, { desc = '[M]inimap [S]ide' })
+  vim.keymap.set('n', '<leader>mr', map.refresh, { desc = '[M]inimap [R]efresh' })
+
+  -- Open the minimap automatically for real file buffers.
+  vim.api.nvim_create_autocmd('BufWinEnter', {
+    group = vim.api.nvim_create_augroup('kickstart-mini-map', { clear = true }),
+    callback = function()
+      if vim.bo.buftype == '' then map.open() end
+    end,
+  })
 
   -- ... and there is more!
   --  Check out: https://github.com/nvim-mini/mini.nvim
