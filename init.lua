@@ -782,6 +782,33 @@ do
 
     stylua = {}, -- Used to format Lua code
 
+    ts_ls = { -- TypeScript/JavaScript; `typescript-tools.nvim` is the heavier alternative
+      settings = {
+        typescript = {
+          inlayHints = {
+            includeInlayParameterNameHints = 'literals',
+            includeInlayParameterNameHintsWhenArgumentMatchesName = false,
+            includeInlayFunctionParameterTypeHints = true,
+            includeInlayVariableTypeHints = false,
+            includeInlayPropertyDeclarationTypeHints = true,
+            includeInlayFunctionLikeReturnTypeHints = true,
+            includeInlayEnumMemberValueHints = true,
+          },
+        },
+        javascript = {
+          inlayHints = {
+            includeInlayParameterNameHints = 'literals',
+            includeInlayParameterNameHintsWhenArgumentMatchesName = false,
+            includeInlayFunctionParameterTypeHints = true,
+            includeInlayVariableTypeHints = false,
+            includeInlayPropertyDeclarationTypeHints = true,
+            includeInlayFunctionLikeReturnTypeHints = true,
+            includeInlayEnumMemberValueHints = true,
+          },
+        },
+      },
+    },
+
     gopls = {
       settings = {
         gopls = {
@@ -805,6 +832,25 @@ do
           },
         },
       },
+    },
+
+    pyright = {
+      settings = {
+        pyright = {
+          disableOrganizeImports = true, -- Ruff organises imports
+        },
+        python = {
+          analysis = {
+            typeCheckingMode = 'standard',
+            diagnosticMode = 'openFilesOnly', -- 'workspace' is thorough but slow on big trees
+            autoImportCompletions = true,
+          },
+        },
+      },
+    },
+
+    ruff = { -- Linting, formatting and import sorting
+      on_attach = function(client) client.server_capabilities.hoverProvider = false end, -- Let pyright own hover
     },
 
     -- Special Lua Config, as recommended by neovim help docs
@@ -904,10 +950,9 @@ do
     -- You can also specify external formatters in here.
     formatters_by_ft = {
       go = { 'goimports', 'gofumpt' },
+      python = { 'ruff_organize_imports', 'ruff_format' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
-      -- python = { "isort", "black" },
-      --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
     },
@@ -1012,7 +1057,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'go', 'gomod', 'gosum', 'gowork', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'go', 'gomod', 'gosum', 'gowork', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'toml', 'vim', 'vimdoc' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
