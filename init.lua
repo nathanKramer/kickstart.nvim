@@ -853,6 +853,8 @@ do
       on_attach = function(client) client.server_capabilities.hoverProvider = false end, -- Let pyright own hover
     },
 
+    nil_ls = {}, -- Nix; Mason installs this as the `nil` package
+
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
       on_init = function(client)
@@ -913,6 +915,7 @@ do
     -- You can add other tools here that you want Mason to install
     'goimports', -- Organises Go imports
     'gofumpt', -- Stricter gofmt
+    'nixfmt', -- The official Nix formatter
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -950,6 +953,7 @@ do
     -- You can also specify external formatters in here.
     formatters_by_ft = {
       go = { 'goimports', 'gofumpt' },
+      nix = { 'nixfmt' },
       python = { 'ruff_organize_imports', 'ruff_format' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
